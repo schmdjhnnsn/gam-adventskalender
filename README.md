@@ -5,7 +5,7 @@
 ## Dateien
 
 - `index.html` – Grundgerüst (lädt `style.css` + `app.js`)
-- `index2.html` – Single-File-Variante: komplettes CSS und JS inline in einer Datei (z. B. fürs direkte Einbetten per iframe); wird aus den anderen Dateien generiert (Live: `/index2.html`)
+- `index2.html` – Single-File-Variante: komplettes CSS und JS inline in einer Datei (z. B. fürs direkte Einbetten per iframe; Live: `/index2.html`). **Nur hier gepatcht (nicht in den Quelldateien):** alle Footer-Links unsichtbar (Textfarbe = Hintergrund) und alle Links in den Türchen öffnen per `window.open(…, '_blank', 'noopener')` im Standard-Browser (wichtig im SharePoint-Iframe). Achtung: wird `index2.html` neu aus `index.html`/`style.css`/`app.js` generiert, müssen diese beiden Patches erneut eingespielt werden.
 - `style.css` – Gestaltung (Farben zentral in `:root`: `--bg` #1D0B40, `--base` #5920C0, `--accent` #FF3300, `--text` #FFFFFF, `--gold` #FFD700)
 - `app.js` – Logik **und** Inhalte
 
