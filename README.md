@@ -34,6 +34,7 @@ Bereits angelegt: [Adventskalender – Türchen](https://docs.google.com/spreads
 - Kann das Sheet nicht geladen werden (nicht freigegeben, offline), werden eingebaute Beispieldaten angezeigt plus ein entsprechender Hinweis.
 - Optional: geöffnete Türchen werden pro Gerät gespeichert (`REMEMBER_OPENED`, localStorage) – die Sperre selbst bleibt immer datumsbasiert. Türchen-Anordnung über `SHUFFLE_DOORS` (feste Jahreszahl als Seed, damit die Reihenfolge im Dezember stabil bleibt).
 - Merker: localStorage-Schlüssel `adventskalender-geoeffnet-<Jahr>` pro Gerät/Browser. Rücksetzen über den Footer-Link „Geöffnete Türchen zurücksetzen“ oder manuell via DevTools → Application → Local Storage. Die Datumssperre bleibt davon unberührt.
+- HTML in den Spalten `Spruch des Tages`, `Überschrift` und `Text` wird übernommen, z. B. `<br>` (oder `</br>`), `<b>`, `<i>`, `<u>`, `<a href="https://…">`. Erlaubt sind reine Format-Tags; `<script>`, Event-Handler (`onclick` etc.) und Nicht-http(s)-Links werden entfernt. `Link-Text`, `Bild-URL` und `Anmerkungen` bleiben reiner Text.
 
 ## Testen: Sperre per URL-Parameter deaktivieren
 
