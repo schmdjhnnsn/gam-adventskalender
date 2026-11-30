@@ -6,6 +6,7 @@
 
 - `index.html` – Grundgerüst
 - `index2.html` – Single-File-Variante: komplettes CSS und JS inline in einer Datei (z. B. fürs direkte Einbetten ohne Zusatzdateien); identischer Stand wie `index.html`, wird automatisch mit gepflegt (Live: `/index2.html`)
+- `index3.html` – Single-File-Variante mit CSV-Datenquelle aus der **SharePoint-Dokumentenbibliothek**: Freigabe-Link mit `&download=1` fest in `CONFIG.SHEET_CSV_URL` hinterlegt (Datei muss eine echte `.csv` sein). Bei Ladefehler (Link abgelaufen/CORS) Fallback-Daten + Hinweis (Live: `/index3.html`)
 - `style.css` – Gestaltung
 - `app.js` – Logik + Konfiguration (`CONFIG` ganz oben) + Fallback-Beispieldaten
 - `beispiel-tuerchen.csv` – Beispieldatei im exakten Tabellenformat
