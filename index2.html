@@ -608,29 +608,42 @@ function createDoor(tag, data, today, opened, year) {
   return btn;
 }
 
+let lockOff = false;
+
+function isUnlocked(date) {
+  return (lockOff || lockDisabled()) ? 24 : adventDay(date);
+}
+
 function init() {
   const date = berlinNow();
-  const today = lockDisabled() ? 24 : adventDay(date);
+  lockOff = lockDisabled();
   const byTag = new Map(TUERCHEN.map(d => [d.tag, d]));
-  document.getElementById('status').textContent = lockDisabled()
-    ? 'Testmodus: Datumssperre deaktiviert – alle 24 Türchen offen (?sperre=aus).'
-    : statusLine(date, today);
-  document.getElementById('progress').textContent = today + ' von 24 Türchen freigeschaltet';
   const order = CONFIG.SHUFFLE_DOORS ? shuffledOrder(date.year) : Array.from({ length: 24 }, (_, i) => i + 1);
   const opened = CONFIG.REMEMBER_OPENED ? loadOpened(date.year) : new Set();
   const grid = document.getElementById('grid');
-  for (const tag of order) {
-    const data = byTag.get(tag) || {
-      tag,
-      spruch: '',
-      ueberschrift: 'Türchen ' + tag,
-      text: 'Für dieses Türchen sind noch keine Inhalte hinterlegt – siehe TUERCHEN-Block in app.js.',
-      bild: '',
-      linkText: '',
-      linkUrl: ''
-    };
-    grid.appendChild(createDoor(tag, data, today, opened, date.year));
+
+  function render() {
+    const today = isUnlocked(date);
+    document.getElementById('status').textContent = (lockOff || lockDisabled())
+      ? 'Testmodus: Datumssperre deaktiviert – alle 24 Türchen offen.'
+      : statusLine(date, today);
+    document.getElementById('progress').textContent = today + ' von 24 Türchen freigeschaltet';
+    grid.replaceChildren();
+    for (const tag of order) {
+      const data = byTag.get(tag) || {
+        tag,
+        spruch: '',
+        ueberschrift: 'Türchen ' + tag,
+        text: 'Für dieses Türchen sind noch keine Inhalte hinterlegt – siehe TUERCHEN-Block in app.js.',
+        bild: '',
+        linkText: '',
+        linkUrl: ''
+      };
+      grid.appendChild(createDoor(tag, data, today, opened, date.year));
+    }
   }
+  render();
+
   const dlg = document.getElementById('door-dialog');
   document.getElementById('dialog-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => {
@@ -651,15 +664,26 @@ function init() {
   }
   const toggleLock = document.getElementById('toggle-lock');
   if (toggleLock) {
-    if (lockDisabled()) {
-      toggleLock.textContent = 'Zeitsperre wieder aktivieren';
-      toggleLock.href = location.pathname + location.hash;
-    } else {
-      toggleLock.textContent = 'Zeitsperre testweise ausschalten';
-      const url = new URL(location.href);
-      url.searchParams.set('sperre', 'aus');
-      toggleLock.href = url.pathname + url.search + url.hash;
-    }
+    const updateLabel = () => {
+      toggleLock.textContent = (lockOff || lockDisabled())
+        ? 'Zeitsperre wieder aktivieren'
+        : 'Zeitsperre testweise ausschalten';
+    };
+    updateLabel();
+    toggleLock.addEventListener('click', e => {
+      e.preventDefault();
+      if (lockDisabled()) {
+        const url = new URL(location.href);
+        url.searchParams.delete('sperre');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+      lockOff = !lockOff;
+      render();
+      updateLabel();
+      showToast(lockOff
+        ? 'Testmodus: alle 24 Türchen sind jetzt offen.'
+        : 'Datumssperre wieder aktiv – es gilt das heutige Datum.');
+    });
   }
 }
 

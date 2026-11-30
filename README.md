@@ -36,7 +36,7 @@ Sicherheitshinweis: In `spruch`/`ueberschrift`/`text` wird HTML gerendert, aber 
 
 ## Testen: Sperre per URL-Parameter deaktivieren
 
-Standardmäßig ist die Datumssperre aktiv. Mit `?sperre=aus` in der URL sind alle 24 Türchen sofort klickbar, z. B. `https://<user>.github.io/<repo>/?sperre=aus` — oder bequem über den Footer-Link „Zeitsperre testweise ausschalten“ (wird im Testmodus zu „Zeitsperre wieder aktivieren“). Ohne Parameter (oder mit `?sperre=an`) bleibt die Sperre datumsbasiert. Im Testmodus zeigt die Statuszeile einen entsprechenden Hinweis.
+Standardmäßig ist die Datumssperre aktiv. Per Klick auf den Footer-Link **„Zeitsperre testweise ausschalten“** werden alle 24 Türchen sofort entsperrt — direkt in der Seite, ohne URL-Änderung und ohne Neuladen (Link wechselt dann zu „Zeitsperre wieder aktivieren“). Alternativ funktioniert weiterhin der URL-Parameter `?sperre=aus`, z. B. `https://<user>.github.io/<repo>/?sperre=aus`. Ohne Parameter (oder mit `?sperre=an`) bleibt die Sperre datumsbasiert. Im Testmodus zeigt die Statuszeile einen entsprechenden Hinweis.
 
 Der Footer-Link „Geöffnete Türchen zurücksetzen“ ist farblich unsichtbar (Textfarbe = Hintergrund), aber klickbar und per Tastatur fokussierbar.
 
