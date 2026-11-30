@@ -33,6 +33,7 @@ Bereits angelegt: [Adventskalender – Türchen](https://docs.google.com/spreads
 - Verschlossene Türchen zeigen beim Klick einen Hinweis, wann sie sich öffnen.
 - Kann das Sheet nicht geladen werden (nicht freigegeben, offline), werden eingebaute Beispieldaten angezeigt plus ein entsprechender Hinweis.
 - Optional: geöffnete Türchen werden pro Gerät gespeichert (`REMEMBER_OPENED`, localStorage) – die Sperre selbst bleibt immer datumsbasiert. Türchen-Anordnung über `SHUFFLE_DOORS` (feste Jahreszahl als Seed, damit die Reihenfolge im Dezember stabil bleibt).
+- Merker: localStorage-Schlüssel `adventskalender-geoeffnet-<Jahr>` pro Gerät/Browser. Rücksetzen über den Footer-Link „Geöffnete Türchen zurücksetzen“ oder manuell via DevTools → Application → Local Storage. Die Datumssperre bleibt davon unberührt.
 
 ## Testen: Sperre per URL-Parameter deaktivieren
 

@@ -259,6 +259,20 @@ dialog::backdrop {
   font-size: 0.85rem;
 }
 
+.site-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.site-footer a:hover {
+  color: var(--accent-light);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 [hidden] {
   display: none !important;
 }
