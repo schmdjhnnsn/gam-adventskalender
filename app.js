@@ -326,6 +326,18 @@ function init() {
       showToast('Merker zurückgesetzt – die Datumssperre bleibt aktiv.');
     });
   }
+  const toggleLock = document.getElementById('toggle-lock');
+  if (toggleLock) {
+    if (lockDisabled()) {
+      toggleLock.textContent = 'Zeitsperre wieder aktivieren';
+      toggleLock.href = location.pathname + location.hash;
+    } else {
+      toggleLock.textContent = 'Zeitsperre testweise ausschalten';
+      const url = new URL(location.href);
+      url.searchParams.set('sperre', 'aus');
+      toggleLock.href = url.pathname + url.search + url.hash;
+    }
+  }
 }
 
 if (typeof document !== 'undefined') {

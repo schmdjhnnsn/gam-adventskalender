@@ -281,6 +281,12 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
+#reset-opened,
+#reset-opened:hover {
+  color: var(--bg);
+  text-decoration: none;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -308,8 +314,11 @@ dialog::backdrop {
 <noscript><p class="notice">Dieser Adventskalender benötigt JavaScript, um das aktuelle Datum zu prüfen und die Türchen zu öffnen.</p></noscript>
 <footer class="site-footer">
   <p>Entstanden im Rahmen von Generative Agentic Media - einem Projekt des SWR.</p>
-  <p>Die Inhalte werden live aus einem Google-Sheet geladen. Kein Tracking, keine Cookies.</p>
-  <p><a href="#" id="reset-opened">Geöffnete Türchen zurücksetzen</a></p>
+  <p>
+    <a href="#" id="reset-opened">Geöffnete Türchen zurücksetzen</a>
+    <span aria-hidden="true"> · </span>
+    <a href="#" id="toggle-lock">Zeitsperre testweise ausschalten</a>
+  </p>
 </footer>
 <script>
 'use strict';
@@ -639,6 +648,18 @@ function init() {
       document.querySelectorAll('.door.opened').forEach(el => el.classList.remove('opened'));
       showToast('Merker zurückgesetzt – die Datumssperre bleibt aktiv.');
     });
+  }
+  const toggleLock = document.getElementById('toggle-lock');
+  if (toggleLock) {
+    if (lockDisabled()) {
+      toggleLock.textContent = 'Zeitsperre wieder aktivieren';
+      toggleLock.href = location.pathname + location.hash;
+    } else {
+      toggleLock.textContent = 'Zeitsperre testweise ausschalten';
+      const url = new URL(location.href);
+      url.searchParams.set('sperre', 'aus');
+      toggleLock.href = url.pathname + url.search + url.hash;
+    }
   }
 }
 
