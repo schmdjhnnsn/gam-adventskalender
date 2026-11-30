@@ -1,13 +1,14 @@
 :root {
-  --bg: #10231c;
-  --bg-2: #1a3328;
-  --gold: #e8c268;
-  --red: #b03030;
-  --red-bright: #d84343;
-  --green: #2e7d4f;
-  --text: #f5efe0;
-  --muted: #c9bfa5;
-  --locked: #3a4a42;
+  --bg: #1D0B40;
+  --bg-2: #2E1270;
+  --base: #5920C0;
+  --base-light: #7A3FE0;
+  --accent: #FF3300;
+  --accent-light: #FF5533;
+  --text: #FFFFFF;
+  --muted: rgba(255, 255, 255, 0.65);
+  --locked: #372A5C;
+  --locked-2: #2A2148;
 }
 
 * {
@@ -19,9 +20,14 @@ body {
   min-height: 100vh;
   font-family: Georgia, 'Times New Roman', serif;
   color: var(--text);
-  background: linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 60%, #14301f 100%);
+  background: linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 60%, #341573 100%);
   display: flex;
   flex-direction: column;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--text);
 }
 
 .site-header {
@@ -32,13 +38,14 @@ body {
 .site-header h1 {
   margin: 0 0 0.5rem;
   font-size: 2.2rem;
-  color: var(--gold);
+  color: var(--accent);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 #status {
   margin: 0.25rem 0;
   font-size: 1.05rem;
+  color: var(--text);
 }
 
 .progress {
@@ -51,10 +58,10 @@ body {
   max-width: 40rem;
   margin: 0.75rem auto 0;
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--accent);
   border-radius: 8px;
-  background: rgba(232, 194, 104, 0.12);
-  color: var(--gold);
+  background: rgba(255, 51, 0, 0.12);
+  color: var(--accent-light);
   font-size: 0.9rem;
 }
 
@@ -75,9 +82,9 @@ main {
 .door {
   position: relative;
   aspect-ratio: 1;
-  border: 2px solid rgba(232, 194, 104, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.25);
   border-radius: 10px;
-  background: linear-gradient(150deg, var(--red) 0%, #8c2424 100%);
+  background: linear-gradient(150deg, var(--base-light) 0%, var(--base) 100%);
   color: var(--text);
   font-family: inherit;
   cursor: pointer;
@@ -86,14 +93,14 @@ main {
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease, border-color 0.2s ease;
   padding: 0.4rem;
 }
 
 .door .num {
   font-size: 1.7rem;
   font-weight: bold;
-  color: var(--gold);
+  color: var(--text);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
@@ -101,21 +108,25 @@ main {
   font-size: 1rem;
 }
 
+.door.openable {
+  border-color: var(--accent);
+}
+
 .door.openable:hover,
 .door.openable:focus-visible {
   transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-  background: linear-gradient(150deg, var(--red-bright) 0%, #a52b2b 100%);
+  box-shadow: 0 6px 16px rgba(255, 51, 0, 0.35);
+  background: linear-gradient(150deg, var(--base-light) 0%, var(--base) 100%);
 }
 
 .door:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 .door.locked {
-  background: linear-gradient(150deg, var(--locked) 0%, #2b3831 100%);
-  border-color: rgba(245, 239, 224, 0.15);
+  background: linear-gradient(150deg, var(--locked) 0%, var(--locked-2) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
   cursor: not-allowed;
 }
 
@@ -124,8 +135,8 @@ main {
 }
 
 .door.opened {
-  background: linear-gradient(150deg, var(--green) 0%, #1f5c39 100%);
-  border-color: var(--gold);
+  background: linear-gradient(150deg, var(--accent-light) 0%, var(--accent) 100%);
+  border-color: var(--text);
 }
 
 .door.locked.shake {
@@ -146,16 +157,16 @@ main {
 dialog {
   max-width: 30rem;
   width: calc(100% - 2rem);
-  border: 2px solid var(--gold);
+  border: 2px solid var(--accent);
   border-radius: 14px;
-  background: #fdf8ec;
-  color: #2b2b2b;
+  background: #261056;
+  color: var(--text);
   padding: 1.5rem 1.75rem;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(13, 4, 32, 0.7);
 }
 
 .dialog-close {
@@ -167,32 +178,37 @@ dialog::backdrop {
   font-size: 1.6rem;
   line-height: 1;
   cursor: pointer;
-  color: #7a6a45;
+  color: var(--muted);
+}
+
+.dialog-close:hover {
+  color: var(--accent-light);
 }
 
 .dialog-close:focus-visible {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 #door-spruch {
   margin: 0 0 0.75rem;
   padding-left: 0.9rem;
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid var(--accent);
   font-style: italic;
-  color: #6b5a33;
+  color: var(--muted);
 }
 
 #door-title {
   margin: 0 0 0.5rem;
   font-size: 1.4rem;
-  color: var(--red);
+  color: var(--accent);
 }
 
 #door-text {
   white-space: pre-line;
   line-height: 1.5;
   margin: 0 0 0.75rem;
+  color: var(--text);
 }
 
 #door-img {
@@ -210,15 +226,15 @@ dialog::backdrop {
   display: inline-block;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  background: var(--red);
-  color: #fff;
+  background: var(--accent);
+  color: var(--text);
   text-decoration: none;
   font-weight: bold;
 }
 
 #door-link:hover,
 #door-link:focus-visible {
-  background: var(--red-bright);
+  background: var(--accent-light);
 }
 
 .toast {
@@ -229,9 +245,9 @@ dialog::backdrop {
   max-width: calc(100% - 2rem);
   padding: 0.6rem 1.1rem;
   border-radius: 10px;
-  background: #2b2b2b;
-  color: var(--gold);
-  border: 1px solid var(--gold);
+  background: #160830;
+  color: var(--text);
+  border: 1px solid var(--accent);
   font-size: 0.95rem;
   text-align: center;
 }
