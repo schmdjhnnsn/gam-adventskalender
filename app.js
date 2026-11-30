@@ -245,7 +245,6 @@ function saveOpened(year, set) {
   try {
     localStorage.setItem(storageKey(year), JSON.stringify(Array.from(set)));
   } catch (e) {
-    // localStorage nicht verfügbar – merken einfach nicht
   }
 }
 
@@ -379,6 +378,19 @@ async function init() {
   dlg.addEventListener('click', e => {
     if (e.target === dlg) dlg.close();
   });
+  const resetLink = document.getElementById('reset-opened');
+  if (resetLink) {
+    resetLink.addEventListener('click', e => {
+      e.preventDefault();
+      opened.clear();
+      try {
+        localStorage.removeItem(storageKey(date.year));
+      } catch (err) {
+      }
+      document.querySelectorAll('.door.opened').forEach(el => el.classList.remove('opened'));
+      showToast('Merker zurückgesetzt – die Datumssperre bleibt aktiv.');
+    });
+  }
 }
 
 if (typeof document !== 'undefined') {
