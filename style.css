@@ -274,6 +274,12 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
+#reset-opened,
+#reset-opened:hover {
+  color: var(--bg);
+  text-decoration: none;
+}
+
 [hidden] {
   display: none !important;
 }

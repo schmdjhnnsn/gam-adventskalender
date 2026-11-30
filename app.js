@@ -1,15 +1,44 @@
 'use strict';
 
+/* ==========================================================================
+   KONFIGURATION
+   ==========================================================================
+   TIMEZONE         Zeitzone für die Datumssperre (Default: Europe/Berlin)
+   SHUFFLE_DOORS    true = Türchen zufällig anordnen (Seed = Jahreszahl,
+                    innerhalb eines Dezembers stabil)
+   REMEMBER_OPENED  true = geöffnete Türchen pro Gerät merken (localStorage,
+                    Schlüssel adventskalender-geoeffnet-<Jahr>)
+   ========================================================================== */
 const CONFIG = {
-  SHEET_ID: '1YuMCQERZqoJGns52b0tszWmU-XrJ-9T3lzZ5i3UVvHw',
-  SHEET_CSV_URL: '',
-  SHEET_NAME: '',
   TIMEZONE: 'Europe/Berlin',
   SHUFFLE_DOORS: false,
   REMEMBER_OPENED: true
 };
 
-const FALLBACK_DOORS = [
+/* ==========================================================================
+   >>> TÜRCHEN-INHALTE — HIER DIE 24 TÜRCHEN PFLEGEN <<<
+   ==========================================================================
+   Alle Türchen-Inhalte liegen in diesem Block direkt im Code (anstelle
+   einer externen CSV-/Spreadsheet-Quelle). Änderungen hier wirken beim
+   nächsten Seitenaufruf sofort.
+
+   Pro Türchen ein Objekt mit folgenden Feldern:
+     tag          Nummer 1–24. Türchen "tag" ist ab dem "tag". Dezember offen.
+     spruch       Spruch des Tages (oberhalb der Überschrift).
+                  Darf HTML enthalten, z. B. <br>, <b>, <i>, <a href="…">
+     ueberschrift Überschrift im geöffneten Türchen (HTML erlaubt)
+     text         Fließtext im geöffneten Türchen (HTML erlaubt,
+                  z. B. <br> für einen Zeilenumbruch)
+     bild         Bild-URL (nur http/https) — leer lassen für kein Bild
+     linkText     Beschriftung des Links — leer lassen für keinen Link
+     linkUrl      Ziel des Links (nur http/https) — leer lassen für keinen Link
+
+   Beispiel:
+   { tag: 1, spruch: 'Willkommen!', ueberschrift: 'Türchen 1',
+     text: 'Erste Zeile<br>zweite Zeile', bild: '',
+     linkText: 'Mehr erfahren', linkUrl: 'https://example.org' }
+   ========================================================================== */
+const TUERCHEN = [
   { tag: 1, spruch: 'Der Advent beginnt – schön, dass du da bist!', ueberschrift: 'Willkommen', text: '24 Türchen warten auf dich. Ab dem 1. Dezember öffnet sich jeden Tag eines.', bild: '', linkText: 'Zur Projektseite', linkUrl: 'https://example.org/projekt' },
   { tag: 2, spruch: 'Eine Kerze anzünden ist leicht.', ueberschrift: 'Licht', text: 'Kleine Lichtblicke zählen in der dunklen Jahreszeit doppelt.', bild: 'https://picsum.photos/seed/advent2/600/400', linkText: 'Mehr erfahren', linkUrl: 'https://example.org/licht' },
   { tag: 3, spruch: 'Geduld ist eine Tugend.', ueberschrift: 'Warten', text: 'Die schönsten Dinge kommen mit der Zeit – wie ein Adventskalender.', bild: '', linkText: '', linkUrl: '' },
@@ -36,101 +65,9 @@ const FALLBACK_DOORS = [
   { tag: 24, spruch: 'Frohe Weihnachten!', ueberschrift: 'Heiligabend', text: 'Das letzte Türchen ist offen. Danke, dass du dabei warst – frohe Weihnachten und einen guten Rutsch!', bild: 'https://picsum.photos/seed/advent24/600/400', linkText: 'Zur Projektseite', linkUrl: 'https://example.org/projekt' }
 ];
 
-const HEADER_ALIASES = {
-  'tag': 'tag',
-  'spruch des tages': 'spruch',
-  'überschrift': 'ueberschrift',
-  'ueberschrift': 'ueberschrift',
-  'text': 'text',
-  'bild-url': 'bild',
-  'bild url': 'bild',
-  'link-text': 'linkText',
-  'link text': 'linkText',
-  'link-url': 'linkUrl',
-  'link url': 'linkUrl'
-};
-
-function parseCSV(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQuotes) {
-      if (c === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        field += c;
-      }
-    } else if (c === '"') {
-      inQuotes = true;
-    } else if (c === ',') {
-      row.push(field);
-      field = '';
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++;
-      row.push(field);
-      field = '';
-      rows.push(row);
-      row = [];
-    } else {
-      field += c;
-    }
-  }
-  if (field !== '' || row.length > 0) {
-    row.push(field);
-    rows.push(row);
-  }
-  return rows;
-}
-
-function parseDoors(csv) {
-  const rows = parseCSV(csv).filter(r => r.some(c => c.trim() !== ''));
-  if (rows.length === 0) return [];
-  const headers = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g, ' '));
-  const idx = {};
-  headers.forEach((h, i) => {
-    const field = HEADER_ALIASES[h];
-    if (field && !(field in idx)) idx[field] = i;
-  });
-  if (!('tag' in idx)) {
-    console.warn('Adventskalender: Spalte "Tag" nicht gefunden. Überschriften:', headers.join(', '));
-    return [];
-  }
-  const doors = [];
-  const seen = new Set();
-  for (let r = 1; r < rows.length; r++) {
-    const row = rows[r];
-    const tag = parseInt((row[idx.tag] || '').trim(), 10);
-    if (!Number.isInteger(tag) || tag < 1 || tag > 24) {
-      console.warn('Adventskalender: Zeile mit ungültigem Tag übersprungen:', row.join(' | '));
-      continue;
-    }
-    if (seen.has(tag)) {
-      console.warn('Adventskalender: Doppelter Tag ' + tag + ' – erste Zeile gewinnt.');
-      continue;
-    }
-    seen.add(tag);
-    doors.push({
-      tag,
-      spruch: (row[idx.spruch] || '').trim(),
-      ueberschrift: (row[idx.ueberschrift] || '').trim() || ('Türchen ' + tag),
-      text: (row[idx.text] || '').trim(),
-      bild: (row[idx.bild] || '').trim(),
-      linkText: (row[idx.linkText] || '').trim(),
-      linkUrl: (row[idx.linkUrl] || '').trim()
-    });
-  }
-  for (let t = 1; t <= 24; t++) {
-    if (!seen.has(t)) console.warn('Adventskalender: Tag ' + t + ' fehlt im Sheet.');
-  }
-  return doors;
+function lockDisabled() {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('sperre') === 'aus';
 }
 
 function berlinNow() {
@@ -147,11 +84,6 @@ function berlinNow() {
 function adventDay(date) {
   if (date.month === 12) return Math.min(date.day, 24);
   return 0;
-}
-
-function lockDisabled() {
-  if (typeof window === 'undefined') return false;
-  return new URLSearchParams(window.location.search).get('sperre') === 'aus';
 }
 
 function daysBetween(a, b) {
@@ -188,34 +120,6 @@ function shuffledOrder(year) {
     arr[j] = tmp;
   }
   return arr;
-}
-
-function csvUrl() {
-  if (CONFIG.SHEET_CSV_URL) return CONFIG.SHEET_CSV_URL;
-  if (CONFIG.SHEET_ID) {
-    let url = 'https://docs.google.com/spreadsheets/d/' + CONFIG.SHEET_ID + '/gviz/tq?tqx=out:csv';
-    if (CONFIG.SHEET_NAME) url += '&sheet=' + encodeURIComponent(CONFIG.SHEET_NAME);
-    return url;
-  }
-  return null;
-}
-
-async function loadDoors() {
-  const url = csvUrl();
-  if (!url) {
-    return { doors: FALLBACK_DOORS, notice: 'Es ist noch keine Sheet-URL in app.js konfiguriert – Beispieldaten werden angezeigt.' };
-  }
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    const doors = parseDoors(text);
-    if (doors.length === 0) throw new Error('keine verwertbaren Zeilen');
-    return { doors, notice: null };
-  } catch (err) {
-    console.warn('Adventskalender: Sheet konnte nicht geladen werden:', err);
-    return { doors: FALLBACK_DOORS, notice: 'Das Google-Sheet konnte nicht geladen werden (nicht freigegeben oder offline?) – Beispieldaten werden angezeigt.' };
-  }
 }
 
 function safeUrl(u) {
@@ -381,16 +285,10 @@ function createDoor(tag, data, today, opened, year) {
   return btn;
 }
 
-async function init() {
+function init() {
   const date = berlinNow();
   const today = lockDisabled() ? 24 : adventDay(date);
-  const { doors, notice } = await loadDoors();
-  const byTag = new Map(doors.map(d => [d.tag, d]));
-  if (notice) {
-    const n = document.getElementById('notice');
-    n.textContent = notice;
-    n.hidden = false;
-  }
+  const byTag = new Map(TUERCHEN.map(d => [d.tag, d]));
   document.getElementById('status').textContent = lockDisabled()
     ? 'Testmodus: Datumssperre deaktiviert – alle 24 Türchen offen (?sperre=aus).'
     : statusLine(date, today);
@@ -403,7 +301,7 @@ async function init() {
       tag,
       spruch: '',
       ueberschrift: 'Türchen ' + tag,
-      text: 'Für dieses Türchen sind noch keine Inhalte im Google-Sheet hinterlegt.',
+      text: 'Für dieses Türchen sind noch keine Inhalte hinterlegt – siehe TUERCHEN-Block in app.js.',
       bild: '',
       linkText: '',
       linkUrl: ''
@@ -427,6 +325,18 @@ async function init() {
       document.querySelectorAll('.door.opened').forEach(el => el.classList.remove('opened'));
       showToast('Merker zurückgesetzt – die Datumssperre bleibt aktiv.');
     });
+  }
+  const toggleLock = document.getElementById('toggle-lock');
+  if (toggleLock) {
+    if (lockDisabled()) {
+      toggleLock.textContent = 'Zeitsperre wieder aktivieren';
+      toggleLock.href = location.pathname + location.hash;
+    } else {
+      toggleLock.textContent = 'Zeitsperre testweise ausschalten';
+      const url = new URL(location.href);
+      url.searchParams.set('sperre', 'aus');
+      toggleLock.href = url.pathname + url.search + url.hash;
+    }
   }
 }
 
