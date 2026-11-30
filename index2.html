@@ -267,24 +267,15 @@ dialog::backdrop {
   font-size: 0.85rem;
 }
 
-.site-footer a {
-  color: var(--muted);
-  text-decoration: underline;
-}
-
+.site-footer a,
 .site-footer a:hover {
-  color: var(--accent-light);
+  color: var(--bg);
+  text-decoration: none;
 }
 
 .site-footer a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-#reset-opened,
-#reset-opened:hover {
-  color: var(--bg);
-  text-decoration: none;
 }
 
 [hidden] {
@@ -648,6 +639,13 @@ function init() {
   document.getElementById('dialog-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => {
     if (e.target === dlg) dlg.close();
+  });
+  dlg.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a) {
+      e.preventDefault();
+      window.open(a.href, '_blank', 'noopener');
+    }
   });
   const resetLink = document.getElementById('reset-opened');
   if (resetLink) {
