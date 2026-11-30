@@ -5,6 +5,7 @@
   --base-light: #7A3FE0;
   --accent: #FF3300;
   --accent-light: #FF5533;
+  --gold: #FFD700;
   --text: #FFFFFF;
   --muted: rgba(255, 255, 255, 0.65);
   --locked: #372A5C;
@@ -82,7 +83,7 @@ main {
 .door {
   position: relative;
   aspect-ratio: 1;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid var(--gold);
   border-radius: 10px;
   background: linear-gradient(150deg, var(--base-light) 0%, var(--base) 100%);
   color: var(--text);
@@ -109,7 +110,7 @@ main {
 }
 
 .door.openable {
-  border-color: var(--accent);
+  border-color: var(--gold);
 }
 
 .door.openable:hover,
@@ -126,7 +127,7 @@ main {
 
 .door.locked {
   background: linear-gradient(150deg, var(--locked) 0%, var(--locked-2) 100%);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 215, 0, 0.35);
   cursor: not-allowed;
 }
 
@@ -136,7 +137,7 @@ main {
 
 .door.opened {
   background: linear-gradient(150deg, var(--accent-light) 0%, var(--accent) 100%);
-  border-color: var(--text);
+  border-color: var(--gold);
 }
 
 .door.locked.shake {
