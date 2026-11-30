@@ -229,6 +229,41 @@ function safeUrl(u) {
   return null;
 }
 
+const HTML_TAGS = new Set(['A', 'B', 'BLOCKQUOTE', 'BR', 'CODE', 'EM', 'H3', 'H4', 'I', 'LI', 'MARK', 'OL', 'P', 'PRE', 'S', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'U', 'UL']);
+
+function setHtml(el, html) {
+  const parsed = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+  const root = parsed.body.firstChild;
+  const walk = node => {
+    Array.from(node.childNodes).forEach(child => {
+      if (child.nodeType === 1) {
+        walk(child);
+        if (!HTML_TAGS.has(child.tagName)) {
+          child.replaceWith(...child.childNodes);
+        } else {
+          Array.from(child.attributes).forEach(attr => {
+            const name = attr.name.toLowerCase();
+            if (child.tagName === 'A' && name === 'href') {
+              const url = safeUrl(attr.value);
+              if (url) child.setAttribute('href', url);
+              else child.removeAttribute('href');
+            } else if (child.tagName === 'A' && name === 'target') {
+              child.setAttribute('target', '_blank');
+              child.setAttribute('rel', 'noopener noreferrer');
+            } else {
+              child.removeAttribute(attr.name);
+            }
+          });
+        }
+      } else if (child.nodeType !== 3) {
+        child.remove();
+      }
+    });
+  };
+  walk(root);
+  el.replaceChildren(...root.childNodes);
+}
+
 function storageKey(year) {
   return 'adventskalender-geoeffnet-' + year;
 }
@@ -265,15 +300,17 @@ function showToast(msg) {
 function fillDialog(data) {
   const spruch = document.getElementById('door-spruch');
   if (data.spruch) {
-    spruch.textContent = '„' + data.spruch + '“';
+    setHtml(spruch, data.spruch);
+    spruch.prepend('„');
+    spruch.append('“');
     spruch.hidden = false;
   } else {
     spruch.hidden = true;
   }
-  document.getElementById('door-title').textContent = data.ueberschrift;
+  setHtml(document.getElementById('door-title'), data.ueberschrift);
   const text = document.getElementById('door-text');
   if (data.text) {
-    text.textContent = data.text;
+    setHtml(text, data.text);
     text.hidden = false;
   } else {
     text.hidden = true;
