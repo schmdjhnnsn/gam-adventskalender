@@ -341,12 +341,6 @@ function init() {
   }
   const toggleLock = document.getElementById('toggle-lock');
   if (toggleLock) {
-    const updateLabel = () => {
-      toggleLock.textContent = (lockOff || lockDisabled())
-        ? 'Zeitsperre wieder aktivieren'
-        : 'Zeitsperre testweise ausschalten';
-    };
-    updateLabel();
     toggleLock.addEventListener('click', e => {
       e.preventDefault();
       if (lockDisabled()) {
@@ -356,7 +350,6 @@ function init() {
       }
       lockOff = !lockOff;
       render();
-      updateLabel();
       showToast(lockOff
         ? 'Testmodus: alle 24 Türchen sind jetzt offen.'
         : 'Datumssperre wieder aktiv – es gilt das heutige Datum.');
