@@ -5,8 +5,8 @@
 ## Dateien
 
 - `index.html` – Grundgerüst (lädt `style.css` + `app.js`)
-- `index2.html` – Single-File-Variante: komplettes CSS und JS inline in einer Datei (z. B. fürs direkte Einbetten per iframe; Live: `/index2.html`).
-- `index4.html` – Single-File-Variante, die die Türchen **live aus einer externen CSV-Quelle** lädt (Spreadsheet; ID/URL in `CONFIG.SHEET_ID`/`SHEET_CSV_URL` hinterlegt, Abruf als CSV). Fallback bei Fehler: `TUERCHEN`-Block + Hinweis. Quell-URL muss öffentlich lesbar freigegeben sein. (Live: `/index4.html`) **Nur hier gepatcht (nicht in den Quelldateien):** alle Footer-Links unsichtbar (Textfarbe = Hintergrund) und alle Links in den Türchen öffnen per `window.open(…, '_blank', 'noopener')` im Standard-Browser (wichtig im SharePoint-Iframe). Achtung: wird `index2.html` neu aus `index.html`/`style.css`/`app.js` generiert, müssen diese beiden Patches erneut eingespielt werden.
+- `index2.html` – Single-File-Variante: komplettes CSS und JS inline in einer Datei (z. B. fürs direkte Einbetten per iframe; Live: `/index2.html`). **Nur hier gepatcht (nicht in den Quelldateien):** alle Footer-Links unsichtbar (Textfarbe = Hintergrund) und alle Links in den Türchen öffnen per `window.open(…, '_blank', 'noopener')` im Standard-Browser (wichtig im SharePoint-Iframe). Achtung: wird `index2.html` neu aus `index.html`/`style.css`/`app.js` generiert, müssen diese beiden Patches erneut eingespielt werden.
+- `index4.html` – Single-File-Variante, die die Türchen **live aus einer externen CSV-Quelle** lädt (Spreadsheet; ID/URL in `CONFIG.SHEET_ID`/`SHEET_CSV_URL` hinterlegt, Abruf als CSV). Fallback bei Fehler: `TUERCHEN`-Block + Hinweis. Quell-URL muss öffentlich lesbar freigegeben sein. (Live: `/index4.html`)
 - `style.css` – Gestaltung (Farben zentral in `:root`: `--bg` #1D0B40, `--base` #5920C0, `--accent` #FF3300, `--text` #FFFFFF, `--gold` #FFD700)
 - `app.js` – Logik **und** Inhalte
 
@@ -37,9 +37,9 @@ Sicherheitshinweis: In `spruch`/`ueberschrift`/`text` wird HTML gerendert, aber 
 
 ## Testen: Sperre per URL-Parameter deaktivieren
 
-Standardmäßig ist die Datumssperre aktiv. Per Klick auf den Footer-Link **„Zeitsperre testweise ausschalten“** werden alle 24 Türchen sofort entsperrt — direkt in der Seite, ohne URL-Änderung und ohne Neuladen (Link wechselt dann zu „Zeitsperre wieder aktivieren“). Alternativ funktioniert weiterhin der URL-Parameter `?sperre=aus`, z. B. `https://<user>.github.io/<repo>/?sperre=aus`. Ohne Parameter (oder mit `?sperre=an`) bleibt die Sperre datumsbasiert. Im Testmodus zeigt die Statuszeile einen entsprechenden Hinweis.
+Standardmäßig ist die Datumssperre aktiv. Per Klick auf den Footer-Link **°°°** (aria-label „Zeitsperre testweise ausschalten“) werden alle 24 Türchen sofort entsperrt — direkt in der Seite, ohne URL-Änderung und ohne Neuladen. Alternativ funktioniert weiterhin der URL-Parameter `?sperre=aus`, z. B. `https://<user>.github.io/<repo>/?sperre=aus`. Ohne Parameter (oder mit `?sperre=an`) bleibt die Sperre datumsbasiert. Im Testmodus zeigt die Statuszeile einen entsprechenden Hinweis.
 
-Der Footer-Link „Geöffnete Türchen zurücksetzen“ ist farblich unsichtbar (Textfarbe = Hintergrund), aber klickbar und per Tastatur fokussierbar.
+Die Footer-Links tragen als Beschriftung die Symbole `***` (Zurücksetzen) und `°°°` (Zeitsperre umschalten), mit Klartext-`aria-label` für Screenreader. In `index2.html` sind sie zusätzlich farblich unsichtbar (Textfarbe = Hintergrund), aber klickbar und per Tastatur fokussierbar.
 
 ## Hinweise
 
