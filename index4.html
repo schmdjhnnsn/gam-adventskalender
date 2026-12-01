@@ -287,6 +287,56 @@ dialog::backdrop {
   text-decoration: none;
 }
 
+#gate {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+#gate .gate-box {
+  text-align: center;
+  padding: 2rem 2.5rem;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  background: #261056;
+}
+
+#gate input {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+}
+
+#gate button {
+  font: inherit;
+  margin-left: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#gate button:hover,
+#gate button:focus-visible {
+  background: var(--accent-light);
+}
+
+#gate .gate-error {
+  color: var(--accent-light);
+  min-height: 1.2em;
+  margin: 0.5rem 0 0;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -294,6 +344,14 @@ dialog::backdrop {
 </style>
 </head>
 <body>
+<div id="gate">
+  <form class="gate-box" id="gate-form">
+    <p><strong>Adventskalender</strong></p>
+    <p><input type="password" id="gate-input" autocomplete="off" placeholder="Passwort" aria-label="Passwort"></p>
+    <p><button type="submit">Öffnen</button></p>
+    <p class="gate-error" id="gate-error" role="alert"></p>
+  </form>
+</div>
 <header class="site-header">
   <h1>🎄 Generative Adventic Calendar</h1>
   <p id="status" role="status"></p>
@@ -811,8 +869,27 @@ async function init() {
   }
 }
 
+const GATE_PASSWORD = 'GAM';
+
 if (typeof document !== 'undefined') {
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', () => {
+    const gate = document.getElementById('gate');
+    const form = document.getElementById('gate-form');
+    const input = document.getElementById('gate-input');
+    const err = document.getElementById('gate-error');
+    input.focus();
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (input.value.trim().toUpperCase() === GATE_PASSWORD) {
+        gate.hidden = true;
+        init();
+      } else {
+        err.textContent = 'Falsches Passwort.';
+        input.value = '';
+        input.focus();
+      }
+    });
+  });
 }
 
 </script>
